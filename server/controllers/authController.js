@@ -2,14 +2,26 @@ const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 
 const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || 'supersecretkey123', {
+  return jwt.sign({ id }, process.env.JWT_SECRET, {
     expiresIn: '30d',
   });
 };
 
 exports.registerUser = async (req, res) => {
-  const { name, email, password, role, branch, year, rollNumber } = req.body;
+  const { name, email, password, branch, year, rollNumber } = req.body;
   try {
+    if (!name || !email || !password || !branch || !rollNumber) {
+      return res.status(400).json({ message: 'Please fill in all required fields' });
+    }
+
+    if (!email.includes('@')) {
+      return res.status(400).json({ message: 'Invalid email format' });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters long' });
+    }
+
     const userExists = await User.findOne({ email });
     if (userExists) {
       return res.status(400).json({ message: 'User already exists with this email address' });
@@ -19,10 +31,10 @@ exports.registerUser = async (req, res) => {
       name,
       email,
       password,
-      role: role || 'student',
-      branch: role === 'admin' ? undefined : branch,
-      year: role === 'admin' ? undefined : year,
-      rollNumber: role === 'admin' ? undefined : rollNumber,
+      role: 'student', // Always student for public registration
+      branch,
+      year: year || '1st Year',
+      rollNumber,
     });
 
     res.status(201).json({
@@ -45,6 +57,10 @@ exports.registerUser = async (req, res) => {
 exports.loginUser = async (req, res) => {
   const { email, password } = req.body;
   try {
+    if (!email || !password) {
+      return res.status(400).json({ message: 'Please provide email and password' });
+    }
+
     const user = await User.findOne({ email });
     if (user && (await user.comparePassword(password))) {
       res.json({
@@ -74,11 +90,29 @@ exports.updateProfile = async (req, res) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    user.name = req.body.name || user.name;
+    if (req.body.name !== undefined) {
+      if (!req.body.name || req.body.name.trim() === '') {
+        return res.status(400).json({ message: 'Name cannot be empty' });
+      }
+      user.name = req.body.name;
+    }
+
     if (user.role === 'student') {
-      user.branch = req.body.branch || user.branch;
-      user.year = req.body.year || user.year;
-      user.rollNumber = req.body.rollNumber || user.rollNumber;
+      if (req.body.branch !== undefined) {
+        if (!req.body.branch || req.body.branch.trim() === '') {
+          return res.status(400).json({ message: 'Branch cannot be empty' });
+        }
+        user.branch = req.body.branch;
+      }
+      if (req.body.rollNumber !== undefined) {
+        if (!req.body.rollNumber || req.body.rollNumber.trim() === '') {
+          return res.status(400).json({ message: 'Roll number cannot be empty' });
+        }
+        user.rollNumber = req.body.rollNumber;
+      }
+      if (req.body.year !== undefined) {
+        user.year = req.body.year;
+      }
     }
 
     const updatedUser = await user.save();

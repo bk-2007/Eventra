@@ -41,32 +41,56 @@ exports.registerEvent = async (req, res) => {
         return res.status(400).json({ message: 'Please add at least one team member.' });
       }
 
-      // Check duplicates for each team member
-      for (const member of teamMembers) {
-        // A: Check if this member is registered as a leader / individual
-        const memberUserObj = await User.findOne({ email: member.email });
-        if (memberUserObj) {
-          const leaderDuplicate = await Registration.findOne({ studentId: memberUserObj._id, eventId });
-          if (leaderDuplicate) {
-            return res.status(400).json({
-              message: `Team member ${member.name} (${member.email}) is already registered individually or as a leader of another team.`,
-            });
-          }
-        }
+      const emails = teamMembers.map((m) => m.email.toLowerCase());
+      const rollNumbers = teamMembers.map((m) => m.rollNumber);
 
-        // B: Check if this member is registered as a member in another team
-        const memberDuplicate = await Registration.findOne({
+      // A: Batch check if any member is registered as a leader / individual
+      const memberUsers = await User.find({ email: { $in: emails } });
+      const leaderIds = memberUsers.map((u) => u._id);
+
+      if (leaderIds.length > 0) {
+        const leaderDuplicates = await Registration.find({
           eventId,
-          $or: [
-            { 'teamMembers.email': member.email },
-            { 'teamMembers.rollNumber': member.rollNumber },
-          ],
-        });
-        if (memberDuplicate) {
+          studentId: { $in: leaderIds },
+        }).populate('studentId', 'email name');
+
+        if (leaderDuplicates.length > 0) {
+          const duplicateUser = leaderDuplicates[0].studentId;
           return res.status(400).json({
-            message: `Team member ${member.name} is already registered under team "${memberDuplicate.teamName}".`,
+            message: `Team member ${duplicateUser.name} (${duplicateUser.email}) is already registered individually or as a leader of another team.`,
           });
         }
+      }
+
+      // B: Batch check if any member is registered as a member in another team
+      const memberDuplicates = await Registration.find({
+        eventId,
+        $or: [
+          { 'teamMembers.email': { $in: emails } },
+          { 'teamMembers.rollNumber': { $in: rollNumbers } },
+        ],
+      });
+
+      if (memberDuplicates.length > 0) {
+        const duplicateRegistration = memberDuplicates[0];
+        let duplicateName = '';
+        for (const inputMember of teamMembers) {
+          const matched = duplicateRegistration.teamMembers.find(
+            (m) =>
+              m.email.toLowerCase() === inputMember.email.toLowerCase() ||
+              m.rollNumber === inputMember.rollNumber
+          );
+          if (matched) {
+            duplicateName = inputMember.name;
+            break;
+          }
+        }
+        if (!duplicateName) {
+          duplicateName = 'One of the team members';
+        }
+        return res.status(400).json({
+          message: `Team member ${duplicateName} is already registered under team "${duplicateRegistration.teamName}".`,
+        });
       }
     }
 

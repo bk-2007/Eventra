@@ -14,8 +14,7 @@ const MyCertificates = () => {
     const fetchCertificates = async () => {
       if (!user) return;
       try {
-        const studentId = user.id || user._id;
-        const response = await API.get(`/api/certificate/${studentId}`);
+        const response = await API.get('/api/certificate/me');
         setCertificates(response.data);
       } catch (err) {
         setError('Failed to fetch certificates.');

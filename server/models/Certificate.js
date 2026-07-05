@@ -16,4 +16,7 @@ const CertificateSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+CertificateSchema.index({ studentId: 1, eventId: 1, certificateType: 1 });
+CertificateSchema.index({ studentId: 1, generatedDate: -1 });
+
 module.exports = mongoose.model('Certificate', CertificateSchema);

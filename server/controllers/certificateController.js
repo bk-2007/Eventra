@@ -53,10 +53,28 @@ exports.generateCertificate = async (req, res) => {
   }
 };
 
-// Get certificates for a student
+// Get certificates for currently logged-in student
+exports.getOwnCertificates = async (req, res) => {
+  try {
+    const certificates = await Certificate.find({ studentId: req.user._id })
+      .populate('studentId', 'name email rollNumber branch year')
+      .populate('eventId', 'title category date venue')
+      .sort({ generatedDate: -1 });
+
+    res.json(certificates);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// Get certificates for a student (Admin only check)
 exports.getStudentCertificates = async (req, res) => {
   const { studentId } = req.params;
   try {
+    if (req.user.role !== 'admin' && req.user._id.toString() !== studentId) {
+      return res.status(403).json({ message: 'Access denied: You can only view your own certificates.' });
+    }
+
     const certificates = await Certificate.find({ studentId })
       .populate('studentId', 'name email rollNumber branch year')
       .populate('eventId', 'title category date venue')
@@ -78,6 +96,11 @@ exports.downloadCertificate = async (req, res) => {
 
     if (!cert) {
       return res.status(404).json({ message: 'Certificate not found' });
+    }
+
+    // Enforce ownership: only admin or the specific student can download
+    if (req.user.role !== 'admin' && req.user._id.toString() !== cert.studentId._id.toString()) {
+      return res.status(403).json({ message: 'Access denied: You can only download your own certificates.' });
     }
 
     // Create PDF in landscape

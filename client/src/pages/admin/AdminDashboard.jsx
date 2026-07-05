@@ -16,6 +16,31 @@ const AdminDashboard = () => {
   const [recentRegistrations, setRecentRegistrations] = useState([]);
   const [error, setError] = useState('');
 
+  const [inviteData, setInviteData] = useState({ name: '', email: '', password: '' });
+  const [inviteLoading, setInviteLoading] = useState(false);
+  const [inviteSuccess, setInviteSuccess] = useState('');
+  const [inviteError, setInviteError] = useState('');
+
+  const handleInviteChange = (e) => {
+    setInviteData({ ...inviteData, [e.target.name]: e.target.value });
+  };
+
+  const handleInviteSubmit = async (e) => {
+    e.preventDefault();
+    setInviteLoading(true);
+    setInviteSuccess('');
+    setInviteError('');
+    try {
+      await API.post('/api/admin/invite', inviteData);
+      setInviteSuccess('Admin created successfully.');
+      setInviteData({ name: '', email: '', password: '' });
+    } catch (err) {
+      setInviteError(err.response?.data?.message || 'Failed to create admin.');
+    } finally {
+      setInviteLoading(false);
+    }
+  };
+
   useEffect(() => {
     const fetchStats = async () => {
       try {
@@ -130,41 +155,107 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            {/* Recent Registrations Table */}
-            <div className="border border-lightgray rounded-lg p-6 bg-white space-y-4">
-              <h3 className="font-display font-bold text-xl text-maroon">Recent Registrations</h3>
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-lightgray text-sm text-left">
-                  <thead>
-                    <tr className="text-black opacity-70">
-                      <th className="py-3 px-4 font-semibold">Student Name</th>
-                      <th className="py-3 px-4 font-semibold">Roll Number</th>
-                      <th className="py-3 px-4 font-semibold">Event Registered</th>
-                      <th className="py-3 px-4 font-semibold">Reg Type</th>
-                      <th className="py-3 px-4 font-semibold">Date</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-lightgray text-black">
-                    {recentRegistrations.map((reg) => (
-                      <tr key={reg._id} className="hover:bg-lightgray/5">
-                        <td className="py-3 px-4 font-medium">{reg.studentId?.name || 'N/A'}</td>
-                        <td className="py-3 px-4">{reg.studentId?.rollNumber || 'N/A'}</td>
-                        <td className="py-3 px-4 font-semibold text-maroon">{reg.eventId?.title || 'Deleted Event'}</td>
-                        <td className="py-3 px-4">
-                          <span className="px-2 py-0.5 border border-lightgray rounded text-xs">
-                            {reg.isTeam ? 'Team' : 'Individual'}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4">{new Date(reg.registrationDate).toLocaleDateString()}</td>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Recent Registrations Table */}
+              <div className="lg:col-span-2 border border-lightgray rounded-lg p-6 bg-white space-y-4">
+                <h3 className="font-display font-bold text-xl text-maroon">Recent Registrations</h3>
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-lightgray text-sm text-left">
+                    <thead>
+                      <tr className="text-black opacity-70">
+                        <th className="py-3 px-4 font-semibold">Student Name</th>
+                        <th className="py-3 px-4 font-semibold">Roll Number</th>
+                        <th className="py-3 px-4 font-semibold">Event Registered</th>
+                        <th className="py-3 px-4 font-semibold">Reg Type</th>
+                        <th className="py-3 px-4 font-semibold">Date</th>
                       </tr>
-                    ))}
-                    {recentRegistrations.length === 0 && (
-                      <tr>
-                        <td colSpan="5" className="py-6 text-center text-black opacity-60">No registrations recorded yet.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-lightgray text-black">
+                      {recentRegistrations.map((reg) => (
+                        <tr key={reg._id} className="hover:bg-lightgray/5">
+                          <td className="py-3 px-4 font-medium">{reg.studentId?.name || 'N/A'}</td>
+                          <td className="py-3 px-4">{reg.studentId?.rollNumber || 'N/A'}</td>
+                          <td className="py-3 px-4 font-semibold text-maroon">{reg.eventId?.title || 'Deleted Event'}</td>
+                          <td className="py-3 px-4">
+                            <span className="px-2 py-0.5 border border-lightgray rounded text-xs">
+                              {reg.isTeam ? 'Team' : 'Individual'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">{new Date(reg.registrationDate).toLocaleDateString()}</td>
+                        </tr>
+                      ))}
+                      {recentRegistrations.length === 0 && (
+                        <tr>
+                          <td colSpan="5" className="py-6 text-center text-black opacity-60">No registrations recorded yet.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Invite Admin Form */}
+              <div className="border border-lightgray rounded-lg p-6 bg-white space-y-4 h-fit">
+                <h3 className="font-display font-bold text-xl text-maroon">Create New Admin</h3>
+                <p className="text-xs text-black opacity-60">Register a new Administrator (Faculty/Co-ordinator) account.</p>
+
+                {inviteSuccess && (
+                  <div className="p-3 bg-lightgray/5 border border-maroon text-maroon text-xs font-semibold rounded-md">
+                    {inviteSuccess}
+                  </div>
+                )}
+                {inviteError && (
+                  <div className="p-3 bg-lightgray/5 border border-maroon text-maroon text-xs font-semibold rounded-md">
+                    {inviteError}
+                  </div>
+                )}
+
+                <form onSubmit={handleInviteSubmit} className="space-y-3">
+                  <div>
+                    <label htmlFor="invite-name" className="block text-xs font-medium text-black opacity-85">Full Name</label>
+                    <input
+                      id="invite-name"
+                      type="text"
+                      name="name"
+                      required
+                      value={inviteData.name}
+                      onChange={handleInviteChange}
+                      className="mt-1 w-full px-3 py-1.5 border border-lightgray rounded focus:outline-none focus:border-maroon text-xs text-black bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="invite-email" className="block text-xs font-medium text-black opacity-85">Email Address</label>
+                    <input
+                      id="invite-email"
+                      type="email"
+                      name="email"
+                      required
+                      value={inviteData.email}
+                      onChange={handleInviteChange}
+                      className="mt-1 w-full px-3 py-1.5 border border-lightgray rounded focus:outline-none focus:border-maroon text-xs text-black bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="invite-password" className="block text-xs font-medium text-black opacity-85">Password</label>
+                    <input
+                      id="invite-password"
+                      type="password"
+                      name="password"
+                      required
+                      minLength={6}
+                      value={inviteData.password}
+                      onChange={handleInviteChange}
+                      className="mt-1 w-full px-3 py-1.5 border border-lightgray rounded focus:outline-none focus:border-maroon text-xs text-black bg-white"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={inviteLoading}
+                    className="w-full py-2 bg-maroon text-white text-xs font-semibold rounded hover:opacity-90 transition-opacity disabled:opacity-50 mt-4"
+                  >
+                    {inviteLoading ? 'Creating Account...' : 'Create Admin Account'}
+                  </button>
+                </form>
               </div>
             </div>
           </>

@@ -32,4 +32,10 @@ const RegistrationSchema = new mongoose.Schema(
 // Create compound index to prevent duplicate registrations for the same user-event pair
 RegistrationSchema.index({ studentId: 1, eventId: 1 }, { unique: true });
 
+// Optimize query performance for registrations and duplicate verification
+RegistrationSchema.index({ eventId: 1 });
+RegistrationSchema.index({ 'teamMembers.email': 1 });
+RegistrationSchema.index({ 'teamMembers.rollNumber': 1 });
+RegistrationSchema.index({ registrationDate: -1 });
+
 module.exports = mongoose.model('Registration', RegistrationSchema);

@@ -29,13 +29,13 @@ const Signup = () => {
     setError('');
 
     // Field validation
-    if (!formData.name || !formData.email || !formData.password || !formData.role) {
+    if (!formData.name || !formData.email || !formData.password) {
       setError('Please fill in all required fields');
       setLoading(false);
       return;
     }
 
-    if (formData.role === 'student' && (!formData.rollNumber || !formData.branch)) {
+    if (!formData.rollNumber || !formData.branch) {
       setError('Students must enter Roll Number and Branch');
       setLoading(false);
       return;
@@ -122,76 +122,56 @@ const Signup = () => {
               />
             </div>
 
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="signup-roll" className="block text-sm font-medium text-black">
+                  Roll Number <span className="text-maroon">*</span>
+                </label>
+                <input
+                  id="signup-roll"
+                  name="rollNumber"
+                  type="text"
+                  required
+                  placeholder="e.g. CS101"
+                  value={formData.rollNumber}
+                  onChange={handleChange}
+                  className="mt-1 w-full px-3 py-2 border border-lightgray rounded-md focus:outline-none focus:border-maroon text-sm text-black"
+                />
+              </div>
+              <div>
+                <label htmlFor="signup-branch" className="block text-sm font-medium text-black">
+                  Branch <span className="text-maroon">*</span>
+                </label>
+                <input
+                  id="signup-branch"
+                  name="branch"
+                  type="text"
+                  required
+                  placeholder="e.g. CSE"
+                  value={formData.branch}
+                  onChange={handleChange}
+                  className="mt-1 w-full px-3 py-2 border border-lightgray rounded-md focus:outline-none focus:border-maroon text-sm text-black"
+                />
+              </div>
+            </div>
+
             <div>
-              <label htmlFor="signup-role" className="block text-sm font-medium text-black">
-                Account Role <span className="text-maroon">*</span>
+              <label htmlFor="signup-year" className="block text-sm font-medium text-black">
+                Year of Study
               </label>
               <select
-                id="signup-role"
-                name="role"
-                value={formData.role}
+                id="signup-year"
+                name="year"
+                value={formData.year}
                 onChange={handleChange}
                 className="mt-1 w-full px-3 py-2 border border-lightgray rounded-md focus:outline-none focus:border-maroon text-sm text-black bg-white"
               >
-                <option value="student">Student</option>
-                <option value="admin">Administrator (Faculty/Co-ordinator)</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
               </select>
             </div>
-
-            {formData.role === 'student' && (
-              <>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="signup-roll" className="block text-sm font-medium text-black">
-                      Roll Number <span className="text-maroon">*</span>
-                    </label>
-                    <input
-                      id="signup-roll"
-                      name="rollNumber"
-                      type="text"
-                      required
-                      placeholder="e.g. CS101"
-                      value={formData.rollNumber}
-                      onChange={handleChange}
-                      className="mt-1 w-full px-3 py-2 border border-lightgray rounded-md focus:outline-none focus:border-maroon text-sm text-black"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="signup-branch" className="block text-sm font-medium text-black">
-                      Branch <span className="text-maroon">*</span>
-                    </label>
-                    <input
-                      id="signup-branch"
-                      name="branch"
-                      type="text"
-                      required
-                      placeholder="e.g. CSE"
-                      value={formData.branch}
-                      onChange={handleChange}
-                      className="mt-1 w-full px-3 py-2 border border-lightgray rounded-md focus:outline-none focus:border-maroon text-sm text-black"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="signup-year" className="block text-sm font-medium text-black">
-                    Year of Study
-                  </label>
-                  <select
-                    id="signup-year"
-                    name="year"
-                    value={formData.year}
-                    onChange={handleChange}
-                    className="mt-1 w-full px-3 py-2 border border-lightgray rounded-md focus:outline-none focus:border-maroon text-sm text-black bg-white"
-                  >
-                    <option value="1st Year">1st Year</option>
-                    <option value="2nd Year">2nd Year</option>
-                    <option value="3rd Year">3rd Year</option>
-                    <option value="4th Year">4th Year</option>
-                  </select>
-                </div>
-              </>
-            )}
 
             <div className="pt-2">
               <button

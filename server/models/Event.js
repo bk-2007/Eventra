@@ -14,4 +14,6 @@ const EventSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+EventSchema.index({ date: 1 });
+
 module.exports = mongoose.model('Event', EventSchema);
