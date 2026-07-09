@@ -59,26 +59,26 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-transparent flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative z-10">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-4">
-        <Link to="/" className="inline-flex items-center space-x-2 text-maroon">
-          <GraduationCap className="h-10 w-10" />
+        <Link to="/" className="inline-flex items-center space-x-2.5 text-white hover:opacity-90 transition-opacity">
+          <GraduationCap className="h-10 w-10 text-white" />
           <span className="font-display font-bold text-2xl tracking-tight">Eventra</span>
         </Link>
-        <h2 className="text-3xl font-display font-bold text-maroon">Create an Account</h2>
+        <h2 className="text-3xl font-display font-bold text-white tracking-tight">Create an Account</h2>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 border border-lightgray rounded-lg sm:px-10">
+        <div className="bg-white/5 border border-white/10 rounded-2xl py-8 px-4 backdrop-blur-md sm:px-10 shadow-2xl">
           <form className="space-y-4" onSubmit={handleSubmit}>
             {error && (
-              <div className="p-3 bg-lightgray/10 border border-maroon text-maroon text-sm font-semibold rounded-md">
+              <div className="p-3 bg-maroon/20 border border-maroon text-white text-sm font-semibold rounded-xl">
                 {error}
               </div>
             )}
 
             <div>
-              <label htmlFor="signup-name" className="block text-sm font-medium text-black">
+              <label htmlFor="signup-name" className="block text-sm font-medium text-white/80 font-sans">
                 Full Name <span className="text-maroon">*</span>
               </label>
               <input
@@ -88,12 +88,13 @@ const Signup = () => {
                 required
                 value={formData.name}
                 onChange={handleChange}
-                className="mt-1 w-full px-3 py-2 border border-lightgray rounded-md focus:outline-none focus:border-maroon text-sm text-black"
+                className="mt-1.5 w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white placeholder-white/30 focus:outline-none focus:border-maroon focus:bg-white/10 transition-all text-sm font-sans"
+                placeholder="Varun Sharma"
               />
             </div>
 
             <div>
-              <label htmlFor="signup-email" className="block text-sm font-medium text-black">
+              <label htmlFor="signup-email" className="block text-sm font-medium text-white/80 font-sans">
                 Email Address <span className="text-maroon">*</span>
               </label>
               <input
@@ -103,12 +104,13 @@ const Signup = () => {
                 required
                 value={formData.email}
                 onChange={handleChange}
-                className="mt-1 w-full px-3 py-2 border border-lightgray rounded-md focus:outline-none focus:border-maroon text-sm text-black"
+                className="mt-1.5 w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white placeholder-white/30 focus:outline-none focus:border-maroon focus:bg-white/10 transition-all text-sm font-sans"
+                placeholder="name@college.edu"
               />
             </div>
 
             <div>
-              <label htmlFor="signup-password" className="block text-sm font-medium text-black">
+              <label htmlFor="signup-password" className="block text-sm font-medium text-white/80 font-sans">
                 Password <span className="text-maroon">*</span>
               </label>
               <input
@@ -118,13 +120,14 @@ const Signup = () => {
                 required
                 value={formData.password}
                 onChange={handleChange}
-                className="mt-1 w-full px-3 py-2 border border-lightgray rounded-md focus:outline-none focus:border-maroon text-sm text-black"
+                className="mt-1.5 w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white placeholder-white/30 focus:outline-none focus:border-maroon focus:bg-white/10 transition-all text-sm font-sans"
+                placeholder="••••••••"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="signup-roll" className="block text-sm font-medium text-black">
+                <label htmlFor="signup-roll" className="block text-sm font-medium text-white/80 font-sans">
                   Roll Number <span className="text-maroon">*</span>
                 </label>
                 <input
@@ -135,11 +138,11 @@ const Signup = () => {
                   placeholder="e.g. CS101"
                   value={formData.rollNumber}
                   onChange={handleChange}
-                  className="mt-1 w-full px-3 py-2 border border-lightgray rounded-md focus:outline-none focus:border-maroon text-sm text-black"
+                  className="mt-1.5 w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white placeholder-white/30 focus:outline-none focus:border-maroon focus:bg-white/10 transition-all text-sm font-sans"
                 />
               </div>
               <div>
-                <label htmlFor="signup-branch" className="block text-sm font-medium text-black">
+                <label htmlFor="signup-branch" className="block text-sm font-medium text-white/80 font-sans">
                   Branch <span className="text-maroon">*</span>
                 </label>
                 <input
@@ -150,13 +153,13 @@ const Signup = () => {
                   placeholder="e.g. CSE"
                   value={formData.branch}
                   onChange={handleChange}
-                  className="mt-1 w-full px-3 py-2 border border-lightgray rounded-md focus:outline-none focus:border-maroon text-sm text-black"
+                  className="mt-1.5 w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white placeholder-white/30 focus:outline-none focus:border-maroon focus:bg-white/10 transition-all text-sm font-sans"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="signup-year" className="block text-sm font-medium text-black">
+              <label htmlFor="signup-year" className="block text-sm font-medium text-white/80 font-sans">
                 Year of Study
               </label>
               <select
@@ -164,7 +167,7 @@ const Signup = () => {
                 name="year"
                 value={formData.year}
                 onChange={handleChange}
-                className="mt-1 w-full px-3 py-2 border border-lightgray rounded-md focus:outline-none focus:border-maroon text-sm text-black bg-white"
+                className="mt-1.5 w-full bg-[#0f0f12] border border-white/10 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-maroon transition-all text-sm font-sans"
               >
                 <option value="1st Year">1st Year</option>
                 <option value="2nd Year">2nd Year</option>
@@ -177,7 +180,7 @@ const Signup = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-maroon hover:opacity-90 focus:outline-none transition-opacity disabled:opacity-50 space-x-2"
+                className="w-full flex justify-center py-2.5 px-4 bg-maroon hover:bg-[#9a0000] text-white font-bold rounded-xl shadow-lg hover:shadow-maroon/20 hover:scale-[1.01] transition-all disabled:opacity-50 space-x-2 cursor-pointer"
               >
                 <UserPlus className="h-5 w-5" />
                 <span>{loading ? 'Creating Account...' : 'Sign Up'}</span>
@@ -185,10 +188,10 @@ const Signup = () => {
             </div>
           </form>
 
-          <div className="mt-6 border-t border-lightgray pt-4 text-center">
-            <p className="text-sm text-black opacity-80">
+          <div className="mt-6 border-t border-white/10 pt-4 text-center">
+            <p className="text-sm text-white/70 font-sans">
               Already have an account?{' '}
-              <Link to="/login" className="font-medium text-maroon hover:underline">
+              <Link to="/login" className="font-semibold text-[#e8702a] hover:text-[#d2611f] hover:underline transition-all">
                 Log In Here
               </Link>
             </p>

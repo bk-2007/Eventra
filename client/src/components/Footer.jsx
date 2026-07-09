@@ -4,7 +4,7 @@ import { GraduationCap } from 'lucide-react';
 
 const Footer = () => {
   return (
-    <footer className="bg-maroon text-white mt-auto">
+    <footer className="bg-[#0a0a0a] border-t border-white/10 text-white mt-auto">
       <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Logo & description */}

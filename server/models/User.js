@@ -10,6 +10,8 @@ const UserSchema = new mongoose.Schema(
     branch: { type: String, trim: true },
     year: { type: String, trim: true },
     rollNumber: { type: String, trim: true },
+    otp: { type: String },
+    otpExpires: { type: Date },
   },
   { timestamps: true }
 );

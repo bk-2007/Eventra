@@ -1,6 +1,7 @@
 const Registration = require('../models/Registration');
 const Event = require('../models/Event');
 const User = require('../models/User');
+const { triggerWebhooks } = require('../utils/webhookDispatcher');
 
 // Register for an event
 exports.registerEvent = async (req, res) => {
@@ -104,6 +105,17 @@ exports.registerEvent = async (req, res) => {
       teamMembers: isTeam ? teamMembers : undefined,
     });
 
+    // Fire webhook asynchronously with populated event and student details
+    Registration.findById(registration._id)
+      .populate('studentId', 'name email rollNumber branch year')
+      .populate('eventId', 'title description category type date venue image')
+      .then((populated) => {
+        if (populated) {
+          triggerWebhooks('registration.created', populated);
+        }
+      })
+      .catch((err) => console.error('[Webhooks] Error fetching registration for webhook:', err));
+
     res.status(201).json(registration);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -153,6 +165,17 @@ exports.markAttendance = async (req, res) => {
     registration.attendanceStatus = attendanceStatus;
     const updated = await registration.save();
     
+    // Fire webhook asynchronously for attendance update
+    Registration.findById(updated._id)
+      .populate('studentId', 'name email rollNumber branch year')
+      .populate('eventId', 'title description category type date venue image')
+      .then((populated) => {
+        if (populated) {
+          triggerWebhooks('attendance.updated', populated);
+        }
+      })
+      .catch((err) => console.error('[Webhooks] Error fetching registration for webhook:', err));
+
     res.json(updated);
   } catch (err) {
     res.status(500).json({ message: err.message });

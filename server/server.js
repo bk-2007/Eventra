@@ -21,6 +21,7 @@ const eventRoutes = require('./routes/eventRoutes');
 const registrationRoutes = require('./routes/registrationRoutes');
 const certificateRoutes = require('./routes/certificateRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const webhookRoutes = require('./routes/webhookRoutes');
 
 const app = express();
 
@@ -59,6 +60,7 @@ app.use('/api/events', eventRoutes);
 app.use('/api/register', registrationRoutes);
 app.use('/api/registrations', registrationRoutes);
 app.use('/api/certificate', certificateRoutes);
+app.use('/api/webhooks', webhookRoutes);
 
 // Root route for sanity check
 app.get('/', (req, res) => {

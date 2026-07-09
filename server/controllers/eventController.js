@@ -1,4 +1,5 @@
 const Event = require('../models/Event');
+const { triggerWebhooks } = require('../utils/webhookDispatcher');
 
 exports.getEvents = async (req, res) => {
   try {
@@ -22,6 +23,10 @@ exports.createEvent = async (req, res) => {
       maxParticipants,
       image,
     });
+    
+    // Trigger n8n/webhook automation for event creation
+    triggerWebhooks('event.created', event);
+
     res.status(201).json(event);
   } catch (err) {
     res.status(500).json({ message: err.message });
